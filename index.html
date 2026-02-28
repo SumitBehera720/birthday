@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday, Didi ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Sacramento&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rose: #f4a7b9;
+    --blush: #fce4ec;
+    --lavender: #e8d5f5;
+    --cream: #fff9f0;
+    --gold: #d4a373;
+    --text: #3d2b2b;
+    --muted: #9a7b7b;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  body.intro-active { overflow: hidden; }
+
+  /* ── CURSOR ── */
+  #cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--rose);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    left: 0; top: 0;
+    transform: translate(-50%, -50%);
+    mix-blend-mode: multiply;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 38px; height: 38px;
+    border: 1.5px solid var(--rose);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    left: 0; top: 0;
+    transform: translate(-50%, -50%);
+    opacity: 0.45;
+    transition: width 0.25s ease, height 0.25s ease, opacity 0.25s ease;
+  }
+  .heart-crumb {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9997;
+    font-size: 0.9rem;
+    line-height: 1;
+    transform: translate(-50%, -50%);
+    animation: crumbFade 0.9s ease forwards;
+  }
+  @keyframes crumbFade {
+    0%   { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+    100% { opacity: 0; transform: translate(-50%, -140%) scale(0.3); }
+  }
+
+  /* ── INTRO ── */
+  #intro {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--cream);
+    overflow: hidden;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  #intro.hide {
+    opacity: 0;
+    transform: scale(1.05);
+    pointer-events: none;
+  }
+  .intro-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 30%, #fce4ec88 0%, transparent 60%),
+      radial-gradient(ellipse 60% 70% at 80% 70%, #e8d5f588 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 50% 50%, #fff3e088 0%, transparent 70%);
+    animation: bgPulse 6s ease-in-out infinite alternate;
+  }
+  @keyframes bgPulse {
+    from { opacity: 0.7; transform: scale(1); }
+    to   { opacity: 1;   transform: scale(1.03); }
+  }
+  .particles { position: absolute; inset: 0; overflow: hidden; }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0;
+    animation: floatUp var(--dur) ease-in-out var(--delay) infinite;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(-20vh) scale(1.2); opacity: 0; }
+  }
+  .intro-content {
+    position: relative;
+    text-align: center;
+    z-index: 2;
+    padding: 2rem;
+  }
+  .intro-eyebrow {
+    font-family: 'Sacramento', cursive;
+    font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+    color: var(--muted);
+    opacity: 0;
+    animation: fadeSlideDown 1s ease 0.3s both;
+  }
+  .intro-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 12vw, 9rem);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    opacity: 0;
+    animation: fadeSlideUp 1s ease 0.6s both;
+  }
+  .intro-title span { color: var(--rose); font-style: italic; }
+  .intro-subtitle {
+    font-size: clamp(0.9rem, 2vw, 1.05rem);
+    color: var(--muted);
+    margin-top: 1.2rem;
+    font-style: italic;
+    letter-spacing: 0.03em;
+    opacity: 0;
+    animation: fadeSlideUp 1s ease 0.9s both;
+  }
+  .intro-btn {
+    margin-top: 2.8rem;
+    padding: 1rem 2.5rem;
+    background: transparent;
+    border: 1.5px solid var(--rose);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: none;
+    position: relative;
+    overflow: hidden;
+    display: inline-block;
+    opacity: 0;
+    animation: fadeSlideUp 1s ease 1.2s both;
+    transition: color 0.35s;
+  }
+  .intro-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--rose);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+    z-index: -1;
+  }
+  .intro-btn:hover::before { transform: scaleX(1); }
+  .intro-btn:hover { color: white; }
+
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── MAIN ── */
+  #main { opacity: 0; transition: opacity 0.7s ease; }
+  #main.visible { opacity: 1; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 70% 50% at 10% 20%, #fce4ec55 0%, transparent 60%),
+      radial-gradient(ellipse 60% 60% at 90% 80%, #e8d5f555 0%, transparent 60%);
+  }
+  .hero-text { text-align: center; position: relative; z-index: 2; padding: 2rem; }
+  .hero-label {
+    font-family: 'Sacramento', cursive;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: var(--gold);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+  .hero-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(5rem, 15vw, 13rem);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
+  .hero-name em { font-style: italic; color: var(--rose); }
+  .hero-tagline {
+    margin-top: 2rem;
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 0.06em;
+  }
+  .petal {
+    position: absolute;
+    font-size: 1.5rem;
+    animation: petalFloat var(--dur) ease-in-out var(--delay) infinite;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  @keyframes petalFloat {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-30px) rotate(180deg); }
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    animation: scrollHintBounce 2s ease-in-out infinite;
+  }
+  .scroll-hint::after {
+    content: '';
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--rose), transparent);
+  }
+  @keyframes scrollHintBounce {
+    0%,100% { opacity: 0.5; transform: translateX(-50%) translateY(0); }
+    50%      { opacity: 1;   transform: translateX(-50%) translateY(8px); }
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    text-align: center;
+    font-family: 'Sacramento', cursive;
+    font-size: 2rem;
+    color: var(--rose);
+    letter-spacing: 0.3em;
+    padding: 2rem 0;
+    opacity: 0.5;
+  }
+
+  /* ── MEMORIES ── */
+  section { padding: 8rem 2rem; max-width: 1200px; margin: 0 auto; }
+  .memories { display: flex; flex-direction: column; gap: 8rem; }
+  .memory {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(60px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .memory.visible { opacity: 1; transform: translateY(0); }
+  .memory:nth-child(even) { direction: rtl; }
+  .memory:nth-child(even) > * { direction: ltr; }
+
+  .polaroid {
+    background: white;
+    padding: 1.5rem 1.5rem 3.5rem;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.08), 0 4px 20px rgba(0,0,0,0.05);
+    transform: rotate(var(--rot, -2deg));
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+    position: relative;
+  }
+  .polaroid:hover {
+    transform: rotate(0deg) scale(1.02);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.12);
+  }
+  .photo-slot {
+    width: 100%;
+    aspect-ratio: 3/3;
+    background: linear-gradient(135deg, var(--blush), var(--lavender));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    gap: 0.5rem;
+    overflow: hidden;
+    position: relative;
+  }
+  .photo-slot img { width:100%; height:100%; object-fit:cover; position:absolute; inset:0; }
+  .photo-icon { font-size: 2rem; }
+  .polaroid-label {
+    position: absolute;
+    bottom: 1rem; left: 0; right: 0;
+    text-align: center;
+    font-family: 'Sacramento', cursive;
+    font-size: 1.4rem;
+    color: var(--muted);
+  }
+  .memory-note { padding: 1rem; }
+  .note-date {
+    font-family: 'Sacramento', cursive;
+    font-size: 1.8rem;
+    color: var(--rose);
+    margin-bottom: 1rem;
+  }
+  .note-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+  .note-title em { font-style: italic; color: var(--rose); }
+  .note-body { font-size: 1.05rem; line-height: 1.8; color: var(--muted); font-weight: 300; }
+  .note-tag {
+    display: inline-block;
+    margin-top: 1.5rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--rose);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    color: var(--rose);
+    text-transform: uppercase;
+  }
+
+  /* ── QUOTE ── */
+  .quote-section {
+    padding: 8rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .quote-section::before {
+    content: '"';
+    position: absolute;
+    top: -2rem; left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20rem;
+    color: var(--blush);
+    line-height: 1;
+    pointer-events: none;
+  }
+  blockquote {
+    position: relative;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.5rem, 4vw, 2.8rem);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.4;
+    max-width: 800px;
+    margin: 0 auto;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1s, transform 1s;
+  }
+  blockquote.visible { opacity: 1; transform: none; }
+  blockquote cite {
+    display: block;
+    margin-top: 2rem;
+    font-style: normal;
+    font-size: 0.9rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ── TIMELINE ── */
+  .timeline-section {
+    padding: 8rem 2rem;
+    background: linear-gradient(to bottom, transparent, #fce4ec22, transparent);
+  }
+  .timeline-inner { max-width: 700px; margin: 0 auto; }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 300;
+    text-align: center;
+    margin-bottom: 4rem;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s, transform 0.8s;
+  }
+  .section-title.visible { opacity: 1; transform: none; }
+  .section-title em { font-style: italic; color: var(--rose); }
+  .section-title span {
+    display: block;
+    font-family: 'Sacramento', cursive;
+    font-size: 0.5em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .timeline { position: relative; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 24px; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--rose), transparent);
+  }
+  .tl-item {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 3rem;
+    opacity: 0;
+    transform: translateX(-30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .tl-item.visible { opacity: 1; transform: none; }
+  .tl-dot {
+    flex-shrink: 0;
+    width: 48px; height: 48px;
+    background: white;
+    border: 2px solid var(--rose);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 15px rgba(244,167,185,0.3);
+    position: relative;
+    z-index: 1;
+  }
+  .tl-content { padding-top: 0.8rem; }
+  .tl-year { font-family: 'Sacramento', cursive; font-size: 1.4rem; color: var(--rose); }
+  .tl-desc { font-size: 1rem; color: var(--muted); line-height: 1.7; margin-top: 0.3rem; }
+
+  /* ── FINALE ── */
+  .finale {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding: 4rem 2rem;
+    background: radial-gradient(ellipse 80% 80% at 50% 50%, #fce4ec44 0%, transparent 70%);
+  }
+  .finale-hearts { position: absolute; inset: 0; pointer-events: none; }
+  .floating-heart {
+    position: absolute;
+    font-size: var(--size);
+    animation: heartFloat var(--dur) ease-in-out var(--delay) infinite;
+    opacity: 0;
+  }
+  @keyframes heartFloat {
+    0%   { transform: translateY(80vh) rotate(-10deg); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.2; }
+    100% { transform: translateY(-20vh) rotate(10deg); opacity: 0; }
+  }
+  .finale-eyebrow {
+    font-family: 'Sacramento', cursive;
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: var(--gold);
+    margin-bottom: 1rem;
+    opacity: 0;
+  }
+  .finale-eyebrow.visible { animation: fadeSlideDown 1s ease forwards; }
+  .finale-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 10vw, 7rem);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    opacity: 0;
+    transform: scale(0.95);
+    transition: opacity 1s ease 0.2s, transform 1s ease 0.2s;
+  }
+  .finale-title.visible { opacity: 1; transform: scale(1); }
+  .finale-title em { font-style: italic; color: var(--rose); }
+  .finale-message {
+    max-width: 620px;
+    font-size: clamp(1rem, 2.5vw, 1.15rem);
+    color: var(--muted);
+    line-height: 1.95;
+    margin-top: 2.5rem;
+    font-weight: 300;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 1s ease 0.5s, transform 1s ease 0.5s;
+  }
+  .finale-message.visible { opacity: 1; transform: none; }
+  .finale-sig {
+    margin-top: 3rem;
+    font-family: 'Sacramento', cursive;
+    font-size: 2.5rem;
+    color: var(--rose);
+    opacity: 0;
+    transition: opacity 1s ease 0.9s;
+  }
+  .finale-sig.visible { opacity: 1; }
+  .replay-btn {
+    margin-top: 3rem;
+    padding: 0.9rem 2.2rem;
+    background: white;
+    border: 1.5px solid var(--rose);
+    color: var(--rose);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: none;
+    opacity: 0;
+    transition: opacity 1s ease 1.2s, background 0.3s, color 0.3s;
+  }
+  .replay-btn.visible { opacity: 1; }
+  .replay-btn:hover { background: var(--rose); color: white; }
+
+  /* ── MUSIC BTN ── */
+  #music-btn {
+    position: fixed;
+    bottom: 2rem; right: 2rem;
+    z-index: 500;
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    background: white;
+    border: 1.5px solid var(--rose);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    cursor: none;
+    box-shadow: 0 4px 20px rgba(244,167,185,0.3);
+    transition: transform 0.2s, background 0.3s, color 0.3s;
+    color: var(--rose);
+  }
+  #music-btn.playing {
+    background: var(--rose);
+    color: white;
+    animation: musicPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes musicPulse {
+    0%,100% { box-shadow: 0 4px 20px rgba(244,167,185,0.35); }
+    50%      { box-shadow: 0 4px 40px rgba(244,167,185,0.75); }
+  }
+  #music-btn:hover { transform: scale(1.12); }
+
+  /* ── PROGRESS BAR ── */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--rose), var(--lavender));
+    z-index: 999;
+    width: 0;
+    transition: width 0.08s linear;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .memory { grid-template-columns: 1fr; gap: 2rem; }
+    .memory:nth-child(even) { direction: ltr; }
+    section { padding: 5rem 1.5rem; }
+  }
+</style>
+</head>
+<body class="intro-active">
+
+<div id="progress-bar"></div>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<button id="music-btn" aria-label="Toggle music">♪</button>
+
+<!-- ══════════════════════════════════════
+     INTRO
+══════════════════════════════════════ -->
+<div id="intro">
+  <div class="intro-bg"></div>
+  <div class="particles" id="intro-particles"></div>
+  <div class="intro-content">
+    <p class="intro-eyebrow">Didi, yeh sirf tumhare liye hai 🌸</p>
+    <h1 class="intro-title">Happy<br><span>Birthday</span></h1>
+    <p class="intro-subtitle">From your annoying little brother — who loves you more than he'll ever say out loud</p>
+    <button class="intro-btn" id="start-btn">Start the Surprise ✨</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MAIN
+══════════════════════════════════════ -->
+<div id="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="petal" style="--dur:4s;--delay:0s;left:10%;top:20%;">🌸</div>
+    <div class="petal" style="--dur:5s;--delay:1s;left:80%;top:30%;">🌷</div>
+    <div class="petal" style="--dur:3.5s;--delay:2s;left:60%;top:70%;">🌸</div>
+    <div class="petal" style="--dur:4.5s;--delay:0.5s;left:25%;top:65%;">🌺</div>
+    <div class="petal" style="--dur:6s;--delay:3s;left:90%;top:60%;">🌸</div>
+    <div class="hero-text">
+      <span class="hero-label">wishing you the most beautiful birthday, Didi</span>
+      <h2 class="hero-name">To my<br><em>Didi,</em></h2>
+      <p class="hero-tagline">with all my heart &nbsp;·&nbsp; always &amp; forever</p>
+    </div>
+    <div class="scroll-hint">scroll</div>
+  </div>
+
+  <div class="divider">· · ✿ · ·</div>
+
+  <!-- MEMORIES -->
+  <section>
+    <div class="memories">
+
+      <!-- MEMORY 1: The Freshers Party -->
+      <div class="memory" data-scroll>
+        <div class="polaroid" style="--rot:-2deg">
+          <div class="photo-slot" style="aspect-ratio: 1/1;">
+            <!-- <img src="your-photo.jpg" alt="Freshers Party"> -->
+            <span class="photo-icon">📷</span>
+            <img src="1st.jpg" alt="Freshers Party" style="object-fit: cover; object-position: center top;">
+          </div>
+          <div class="polaroid-label">the day it all began</div>
+        </div>
+        <div class="memory-note">
+          <div class="note-date">Second year · Juniors' Freshers Party</div>
+          <h3 class="note-title">The moment you became <em>my Didi</em></h3>
+          <p class="note-body">We were just classmates. Same class, same college — but nothing more than that. Then one day at the freshers party, something happened. And without even thinking about it, you took care of me. Not as a friend. As a elder sister. I didn't have a elder sister before that day but, after that day, I did.</p>
+          <span class="note-tag">🌸 Where It Started</span>
+        </div>
+      </div>
+
+      <!-- MEMORY 2: HIL Volunteering -->
+      <div class="memory" data-scroll>
+        <div class="polaroid" style="--rot:2deg">
+          <div class="photo-slot">
+            <!-- <img src="your-photo.jpg" alt="HIL Volunteering"> -->
+            <span class="photo-icon">📷</span>
+            <img src="2nd.jpg" alt="HIL Volunteering" style="object-fit: cover; object-position: center top;">
+          </div>
+          <div class="polaroid-label">the hockey days</div>
+        </div>
+        <div class="memory-note">
+          <div class="note-date">Hero Hockey India League · Volunteering</div>
+          <h3 class="note-title">Chaos, crowds &amp; <em>you beside me</em></h3>
+          <p class="note-body">HIL volunteering was loud, hectic, and completely unpredictable. But somehow the thing I remember most isn't the hockey — it's you. The two of us navigating it all together, laughing at things that probably weren't that funny, making memories out of what was just supposed to be work. Everything's better when you're around.</p>
+          <span class="note-tag">🏑 HIL Days</span>
+        </div>
+      </div>
+
+      <!-- MEMORY 3: NSS Camp -->
+      <div class="memory" data-scroll>
+        <div class="polaroid" style="--rot:-2.5deg">
+          <div class="photo-slot">
+            <!-- <img src="your-photo.jpg" alt="NSS Camp"> -->
+            <span class="photo-icon">📷</span>
+            <img src="3rd.jpg" alt="NSS Camp" style="object-fit: cover; object-position: center top;">
+          </div>
+          <div class="polaroid-label">the nss camp days</div>
+        </div>
+        <div class="memory-note">
+          <div class="note-date">NSS Camp · in our college</div>
+          <h3 class="note-title">Eating, laughing, singing &amp; <em>everything </em></h3>
+          <p class="note-body">The NSS camp felt like a quiet escape. Shared meals, endless laughter, songs, games, and conversations that never wanted to end. We did not travel anywhere, yet those days felt special — simply because you were there.</p>
+          <span class="note-tag">🏕️ NSS Camp</span>
+        </div>
+      </div>
+
+      <!-- MEMORY 4: Everyday — My Safe Place -->
+      <div class="memory" data-scroll>
+        <div class="polaroid" style="--rot:1.5deg">
+          <div class="photo-slot">
+            <!-- <img src="your-photo.jpg" alt="Everyday moments"> -->
+            <span class="photo-icon">📷</span>
+            <img src="4th.jpg" alt="Everyday moments" style="object-fit: cover; object-position: center up;">
+          </div>
+          <div class="polaroid-label">my only person</div>
+        </div>
+        <div class="memory-note">
+          <div class="note-date">Every single day since...</div>
+          <h3 class="note-title">You are my <em>first call</em> and my safest place</h3>
+          <p class="note-body">You feed me when I refuse to eat. You say "do this, don't do that" — and I listen, every time, because I know you mean it for my good. When I'm stressed, worried, or stuck in my own head at midnight, you are my only solution. I can say anything to you without being judged. With you I feel safe, comfortable, and genuinely happy. You are my person.</p>
+          <span class="note-tag">🏠 My Safe Place</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider">· · ✿ · ·</div>
+
+  <!-- QUOTE -->
+  <div class="quote-section">
+    <blockquote data-scroll>
+      "I don't know how to explain what you mean to me. I just know that when something happens — good or bad — you're the first person I want to tell."
+      <cite>— your little champ, always 💖</cite>
+    </blockquote>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="timeline-section">
+    <div class="timeline-inner">
+      <h2 class="section-title" data-scroll>
+        <span>from classmates to forever</span>
+        Our <em>Story</em>
+      </h2>
+      <div class="timeline">
+
+        <div class="tl-item" data-scroll>
+          <div class="tl-dot">🎓</div>
+          <div class="tl-content">
+            <div class="tl-year">First Year · Just Classmates</div>
+            <div class="tl-desc">Same class. Same college. Two people who had no idea yet what they were going to mean to each other.</div>
+          </div>
+        </div>
+
+        <div class="tl-item" data-scroll>
+          <div class="tl-dot">🌸</div>
+          <div class="tl-content">
+            <div class="tl-year">Second Year · The Freshers Party</div>
+            <div class="tl-desc">One evening changed everything. You took care of me without thinking twice. I made you my Didi that day — and I'd make the same choice a thousand times over.</div>
+          </div>
+        </div>
+
+        <div class="tl-item" data-scroll>
+          <div class="tl-dot">🏑</div>
+          <div class="tl-content">
+            <div class="tl-year">HIL Volunteering</div>
+            <div class="tl-desc">Loud stadiums, hectic schedules, and you right beside me through all of it. Work that felt like memory-making because you were there.</div>
+          </div>
+        </div>
+
+        <div class="tl-item" data-scroll>
+          <div class="tl-dot">🏕️</div>
+          <div class="tl-content">
+            <div class="tl-year">NSS Camp · Our College</div>
+            <div class="tl-desc">Eating together, laughing together, singing together. Simple days that became some of my favourite ones — just because we were in them together.</div>
+          </div>
+        </div>
+
+        <div class="tl-item" data-scroll>
+          <div class="tl-dot">🌙</div>
+          <div class="tl-content">
+            <div class="tl-year">Every Day Since</div>
+            <div class="tl-desc">You feeding me. You checking in. You being the first person I run to when the world feels heavy. The bond we built — quietly, steadily — in the everyday.</div>
+          </div>
+        </div>
+
+        <div class="tl-item" data-scroll>
+          <div class="tl-dot">⭐</div>
+          <div class="tl-content">
+            <div class="tl-year">1st March · Your Birthday</div>
+            <div class="tl-desc">Two days away — and I'm already here at midnight, making something worthy of you. Because you deserve a birthday that feels as special as you make every ordinary day feel.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- FINALE -->
+  <div class="finale">
+    <div class="finale-hearts" id="hearts-container"></div>
+    <p class="finale-eyebrow" data-finale>from the bottom of my heart</p>
+    <h2 class="finale-title" data-finale>Happy <em>Birthday,</em><br>my Didi</h2>
+    <p class="finale-message" data-finale>
+      You came into my life as a classmate and quietly became the most important person in it. Every regular day is better because of you — the laughing, the scolding, the singing at camp, the chaos of HIL, the late nights on call. You never leave my side, never let me feel alone, and never judge me for a single word I say. I don't always find the right words, Didi — but I hope this page says what I can't. I love you. Happy Birthday. You deserve every beautiful thing.
+    </p>
+    <p class="finale-sig" data-finale>Your little champ 💖</p>
+    <button class="replay-btn" data-finale id="replay-btn">↺ &nbsp; Watch Again</button>
+  </div>
+
+</div><!-- /#main -->
+
+<!--
+  MUSIC: 
+-->
+<audio id="bg-music" loop preload="auto">
+  <source src="tune.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// ════════════════════════════
+// CURSOR + HEART TRAIL
+// ════════════════════════════
+const cursorDot  = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0, lastHeart = 0;
+const HEARTS = ['💗','💕','🌸','✨','💖','🌷','💓'];
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  cursorDot.style.left = mouseX + 'px';
+  cursorDot.style.top  = mouseY + 'px';
+  const now = Date.now();
+  if (now - lastHeart > 130) {
+    lastHeart = now;
+    const h = document.createElement('div');
+    h.className = 'heart-crumb';
+    h.textContent = HEARTS[Math.floor(Math.random() * HEARTS.length)];
+    h.style.left = mouseX + 'px';
+    h.style.top  = mouseY + 'px';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 950);
+  }
+});
+
+(function animateRing() {
+  ringX += (mouseX - ringX) * 0.1;
+  ringY += (mouseY - ringY) * 0.1;
+  cursorRing.style.left = ringX + 'px';
+  cursorRing.style.top  = ringY + 'px';
+  requestAnimationFrame(animateRing);
+})();
+
+document.querySelectorAll('button, .polaroid').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursorRing.style.width = '60px';
+    cursorRing.style.height = '60px';
+    cursorRing.style.opacity = '0.2';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursorRing.style.width = '38px';
+    cursorRing.style.height = '38px';
+    cursorRing.style.opacity = '0.45';
+  });
+});
+
+// ════════════════════════════
+// INTRO PARTICLES
+// ════════════════════════════
+const pc = document.getElementById('intro-particles');
+['#f4a7b9','#e8d5f5','#d4a373','#fce4ec','#c9b1e0'].forEach(c => {
+  for (let i = 0; i < 6; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 12 + 4;
+    Object.assign(p.style, {
+      width: size+'px', height: size+'px',
+      left: Math.random()*100+'%',
+      background: c,
+      '--dur': (Math.random()*8+6)+'s',
+      '--delay': -(Math.random()*12)+'s',
+    });
+    pc.appendChild(p);
+  }
+});
+
+// ════════════════════════════
+// INTRO → MAIN transition
+// ════════════════════════════
+const introEl = document.getElementById('intro');
+const mainEl  = document.getElementById('main');
+
+document.getElementById('start-btn').addEventListener('click', () => {
+  introEl.classList.add('hide');
+  tryPlayMusic();
+  setTimeout(() => {
+    introEl.style.display = 'none';
+    document.body.classList.remove('intro-active');
+    mainEl.classList.add('visible');
+  }, 800);
+});
+
+// ════════════════════════════
+// REPLAY
+// ════════════════════════════
+document.getElementById('replay-btn').addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(() => {
+    document.body.classList.add('intro-active');
+    introEl.style.display = 'flex';
+    introEl.classList.remove('hide');
+    mainEl.classList.remove('visible');
+    document.querySelectorAll('[data-scroll],[data-finale],.section-title,blockquote,.tl-item')
+      .forEach(el => el.classList.remove('visible'));
+    const hc = document.getElementById('hearts-container');
+    hc._started = false;
+    hc.innerHTML = '';
+  }, 600);
+});
+
+// ════════════════════════════
+// SCROLL ANIMATIONS
+// ════════════════════════════
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+  });
+}, { threshold: 0.18 });
+
+document.querySelectorAll('[data-scroll],.section-title,blockquote,.tl-item').forEach(el => io.observe(el));
+document.querySelectorAll('.tl-item').forEach((el, i) => el.style.transitionDelay = (i * 0.14) + 's');
+
+// Finale
+const fo = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('[data-finale]').forEach(el => el.classList.add('visible'));
+      spawnHearts();
+      fo.disconnect();
+    }
+  });
+}, { threshold: 0.2 });
+fo.observe(document.querySelector('.finale'));
+
+function spawnHearts() {
+  const c = document.getElementById('hearts-container');
+  if (c._started) return;
+  c._started = true;
+  ['💖','💗','💓','✨','🌸','💕','🌷'].forEach(h => {
+    for (let j = 0; j < 3; j++) {
+      const el = document.createElement('div');
+      el.className = 'floating-heart';
+      el.textContent = h;
+      Object.assign(el.style, {
+        left: Math.random()*100+'%',
+        '--dur': (Math.random()*8+5)+'s',
+        '--delay': (Math.random()*6)+'s',
+        '--size': (Math.random()*1.5+0.7)+'rem',
+      });
+      c.appendChild(el);
+    }
+  });
+}
+
+// Progress bar
+const bar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  bar.style.width = Math.min(
+    window.scrollY / (document.body.scrollHeight - innerHeight) * 100, 100
+  ) + '%';
+});
+
+// ════════════════════════════
+// MUSIC — pixabay CDN (reliable, no CORS issues)
+// ════════════════════════════
+const audio    = document.getElementById('bg-music');
+const musicBtn = document.getElementById('music-btn');
+let isPlaying  = false;
+
+function tryPlayMusic() {
+  if (isPlaying) return;
+  audio.volume = 0;
+  const playPromise = audio.play();
+  if (playPromise !== undefined) {
+    playPromise.then(() => {
+      isPlaying = true;
+      musicBtn.classList.add('playing');
+      musicBtn.textContent = '♫';
+      // fade in gently
+      let v = 0;
+      const fade = setInterval(() => {
+        v = Math.min(v + 0.02, 0.4);
+        audio.volume = v;
+        if (v >= 0.4) clearInterval(fade);
+      }, 100);
+    }).catch(() => {
+      // Browser blocked autoplay — music button will start it
+    });
+  }
+}
+
+musicBtn.addEventListener('click', () => {
+  if (isPlaying) {
+    audio.pause();
+    isPlaying = false;
+    musicBtn.classList.remove('playing');
+    musicBtn.textContent = '♪';
+  } else {
+    tryPlayMusic();
+  }
+});
+</script>
+</body>
+</html>
